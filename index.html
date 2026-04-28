@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#2D3A8C">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Calc JT">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Calculadora de Precio de Ventas</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue:        #2D3A8C;
+    --red:         #E03050;
+    --white:       #FFFFFF;
+    --gray-light:  #F5F6F8;
+    --gray-mid:    #E2E5EC;
+    --gray-text:   #6B7280;
+    --radius:      12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: var(--gray-light);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    /* Fix iOS Safari bounce */
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .card {
+    background: var(--white);
+    border-radius: 20px;
+    width: 100%;
+    max-width: 480px;
+    overflow: hidden;
+    box-shadow: 0 8px 40px rgba(45,58,140,0.13);
+  }
+
+  .header {
+    background: linear-gradient(135deg, #2D3A8C 0%, #E03050 100%);
+    padding: 24px 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo-wrap {
+    width: 48px;
+    height: 48px;
+    background: #FFFFFF;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .logo-wrap img {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+  }
+
+  .header-text h1 {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .header-text p {
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 500;
+    margin-top: 3px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .body {
+    padding: 28px 28px 32px;
+  }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--blue);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    display: block;
+  }
+
+  .input-wrap {
+    position: relative;
+    margin-bottom: 18px;
+  }
+
+  .suffix {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gray-text);
+    pointer-events: none;
+  }
+
+  /* Using text input instead of number to fix mobile issues */
+  input[type="text"] {
+    width: 100%;
+    height: 50px;
+    border: 1.5px solid var(--gray-mid);
+    border-radius: var(--radius);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 16px; /* 16px prevents iOS zoom */
+    font-weight: 600;
+    color: #1A1A2E;
+    background: var(--gray-light);
+    padding: 0 52px 0 14px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s, color 0.2s;
+    /* Force numeric keyboard on mobile */
+    inputmode: decimal;
+    -webkit-appearance: none;
+    appearance: none;
+    touch-action: manipulation;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--blue);
+    background: var(--white);
+  }
+
+  #porcentaje.sem-rojo     { background: #FDECEA; border-color: #C0201A; color: #C0201A; }
+  #porcentaje.sem-amarillo { background: #FFF8E1; border-color: #D4960A; color: #7a5800; }
+  #porcentaje.sem-naranja  { background: #FFF3E0; border-color: #E07010; color: #7a3b00; }
+  #porcentaje.sem-verde    { background: #E8F5E9; border-color: #1E7D32; color: #1E7D32; }
+
+  .divider {
+    border: none;
+    border-top: 1.5px solid var(--gray-mid);
+    margin: 6px 0 22px;
+  }
+
+  .results-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-text);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .result-card {
+    background: var(--gray-light);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    border: 1.5px solid var(--gray-mid);
+  }
+
+  .result-card.highlight {
+    background: linear-gradient(135deg, #2D3A8C 0%, #E03050 100%);
+    border-color: transparent;
+  }
+
+  .result-card .r-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--gray-text);
+    margin-bottom: 6px;
+  }
+
+  .result-card.highlight .r-label {
+    color: rgba(255,255,255,0.6);
+  }
+
+  .result-card .r-value {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--blue);
+    letter-spacing: -0.02em;
+  }
+
+  .result-card.highlight .r-value {
+    color: var(--white);
+  }
+
+  .result-card .r-currency {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--red);
+    margin-right: 3px;
+  }
+
+  .result-card.highlight .r-currency {
+    color: rgba(255,255,255,0.75);
+  }
+
+  .footer {
+    background: #F0F2FA;
+    border-top: 1.5px solid #D5D9EF;
+    padding: 13px 28px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .footer-dot {
+    width: 6px;
+    height: 6px;
+    background: linear-gradient(135deg, #2D3A8C, #E03050);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .footer p {
+    font-size: 11px;
+    color: #2D3A8C;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  /* Install banner */
+  #install-banner {
+    display: none;
+    background: linear-gradient(135deg, #2D3A8C, #E03050);
+    color: white;
+    padding: 10px 16px;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+  }
+  #install-banner.visible { display: block; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div id="install-banner">📲 Instalar como app · Toca aquí</div>
+
+  <div class="header">
+    <div class="logo-wrap">
+      <img src="data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCADQAPIDASIAAhEBAxEB/8QAHQABAAICAwEBAAAAAAAAAAAAAAcIAwUEBgkBAv/EAEcQAAEDAwEFBQQECQoHAAAAAAEAAgMEBREGBxIhMUEIE1FhgRQicaEyQlKRFRYjU2KCwcLRJDM0VFaSk5Si0nJzg7HD4fD/xAAbAQEAAgMBAQAAAAAAAAAAAAAAAwUCBAYBB//EADIRAAICAQIDBQUJAQEAAAAAAAABAgMEBRESIUETMVFhcQYUodHhFSIyUmKBscHwkUL/2gAMAwEAAhEDEQA/ALloiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAL49zWML3uDWtGSScABfVDna11VU6f2bNttDI6OovM/szntdgthA3pMfHg34OKloqd1irXUiutVVbm+h1nah2k4LbcJbZomhp7gYXFr6+pJMLiPzbWkFw/SJHkCOKjqk7R20mGrM0s1rqIyf5l9GA0fAtId81DqLra9Ox4R4eHf1OYsz75y34tvQursX272bXlQyz3Cnbab4W5ZCX70VRjn3bj163p4+BODiW15rUFXU0FbBW0cz4KmnkbLFIw4cxzTkEfAr0K2d35uqNDWa/gtLq2kZJLu8hJjDx6ODh6Kj1TBjjtTh3MudOzJXpxn3o36IiqSzCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCgTtqWmpq9EWi7QxufFQVrmzkD6DZG4Dj5bzQPi4Ke1wNRWe33+x1lmutO2eirIjFKw+B6g9COYPQgFT4t3YWxs8CHIq7aqUPE83kUp7UtiOrtH10s1BRVF6s5d+SqaWMvexvQSMHFp8/o+fHCjqns93qKj2antVdNNnHdsp3ud9wGV2ld9dseKL3RyNlM65cMlzOCr/bELLLp/ZPpy1z7wmbRiWRrhxa6UmQt9C/HooJ2E7BLpPdaXUWuKT2Oigc2WC3SYMk7hxHeD6rR1aeJ5EDrahUGr5cLdqoPfbvLzS8Wde9k1tuERFRlwEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAERfHENaXOIAAySeiA+oqo7Zdv96rrrUWjRFV7BbYXlhrmNBlqSMglpI9xnhjicZyM4UVxbRdoEVT7Q3WmoO8zn3rhK4fcXY+StqtItnHik0ivs1CEZbJbnoEigLs5bZ7hqe5s0nqtzJbi+NzqOsa0NM+6CSx4HDewCQQBnBzx5z6q++idE+CZuVWxtjxRCLBcaymt9vqK+tmbDTU0TpZpHcmMaMkn4AKm21XbjqrVNzmgsddVWSzNJbFFTv7uaVv2pHtOcn7IOBy481LiYc8mW0eSXUjyMiNC3feXQRebrq+4PcXOralzjxJMriT8189trv65Uf4rv4qy+xP1/D6mj9p/o+P0PSNF5ue2139cqP8V38V9FbXg5FZUg/wDNd/FPsT9fw+o+03+T4/Q9IkVH9mW2TWGkLpB7Vcqu72kENmo6qUyYZnj3bnZLCOnTxCurZblR3i0Ul1t8wmpKuFs0Lx9ZrhkKuy8KeM1vzT6m7j5Mb1y5M5aIi0zZCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgA==" alt="Logo" />
+    </div>
+    <div class="header-text">
+      <h1>Calculadora de Precio de Ventas</h1>
+      <p>JT · USD</p>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="input-wrap">
+      <label class="field-label" for="importe">Importe Neto</label>
+      <input type="text"
+             inputmode="decimal"
+             id="importe"
+             placeholder="0.00"
+             autocomplete="off"
+             autocorrect="off"
+             spellcheck="false">
+      <span class="suffix">USD</span>
+    </div>
+
+    <div class="input-wrap">
+      <label class="field-label" for="porcentaje">Porcentaje</label>
+      <input type="text"
+             inputmode="decimal"
+             id="porcentaje"
+             placeholder="0"
+             autocomplete="off"
+             autocorrect="off"
+             spellcheck="false">
+      <span class="suffix">%</span>
+    </div>
+
+    <hr class="divider">
+
+    <p class="results-title">Resultados</p>
+
+    <div class="results-grid">
+      <div class="result-card">
+        <div class="r-label">Neto con 0.8</div>
+        <div class="r-value"><span class="r-currency">USD</span><span id="neto08">—</span></div>
+      </div>
+      <div class="result-card">
+        <div class="r-label">Utilidad Bruta</div>
+        <div class="r-value"><span class="r-currency">USD</span><span id="utilidad">—</span></div>
+      </div>
+    </div>
+    <div class="result-card highlight" style="margin-top:10px;">
+      <div class="r-label">Precio de venta</div>
+      <div class="r-value"><span class="r-currency">USD</span><span id="pventa">—</span></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-dot"></div>
+    <p>Neto 0.8 = Neto ÷ 0.992 &nbsp;|&nbsp; PV = Neto 0.8 ÷ (1 − %)</p>
+  </div>
+</div>
+
+<script>
+// ── PWA: Service Worker ──────────────────────────────────────────────────────
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .then(() => console.log('SW registrado'))
+      .catch(e => console.warn('SW error:', e));
+  });
+}
+
+// ── PWA: Instalar como app ───────────────────────────────────────────────────
+let deferredPrompt;
+const banner = document.getElementById('install-banner');
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  banner.classList.add('visible');
+});
+
+banner.addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') banner.classList.remove('visible');
+  deferredPrompt = null;
+});
+
+// ── Calculadora ──────────────────────────────────────────────────────────────
+function fmt(n) {
+  return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function semaforo(pct) {
+  if (pct < 11)                  return 'sem-rojo';
+  if (pct >= 11 && pct <= 12.5) return 'sem-amarillo';
+  if (pct > 12.5 && pct < 15)   return 'sem-naranja';
+  return 'sem-verde';
+}
+
+function getVal(id) {
+  // Replace comma with dot for locales that use comma as decimal separator
+  const raw = document.getElementById(id).value.replace(',', '.');
+  return parseFloat(raw);
+}
+
+function calcular() {
+  const imp = getVal('importe');
+  const pct = getVal('porcentaje');
+  const ids = ['neto08','pventa','utilidad'];
+  const pctInput = document.getElementById('porcentaje');
+
+  if (isNaN(imp) || isNaN(pct) || pct >= 100) {
+    ids.forEach(id => document.getElementById(id).textContent = '—');
+    pctInput.className = '';
+    return;
+  }
+
+  const neto08   = imp / 0.992;
+  const pventa   = neto08 / (1 - pct / 100);
+  const utilidad = pventa - neto08;
+
+  document.getElementById('neto08').textContent   = fmt(neto08);
+  document.getElementById('pventa').textContent   = fmt(pventa);
+  document.getElementById('utilidad').textContent = fmt(utilidad);
+
+  pctInput.className = semaforo(pct);
+}
+
+// Attach events — oninput + onchange covers all mobile browsers
+['importe', 'porcentaje'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', calcular);
+  el.addEventListener('change', calcular);
+  // Block non-numeric characters (allow digits, dot, comma, minus)
+  el.addEventListener('keypress', e => {
+    if (!/[\d.,\-]/.test(e.key) && !e.ctrlKey && !e.metaKey) e.preventDefault();
+  });
+});
+</script>
+</body>
+</html>
