@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Precio de Ventas — JT</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #2D3A8C;
+    --red:  #E03050;
+    --w:    #FFFFFF;
+    --gl:   #F5F6F8;
+    --gm:   #E2E5EC;
+    --gt:   #6B7280;
+    --r:    12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Montserrat', sans-serif;
+    background: var(--gl);
+    min-height: 100vh;
+    padding: 24px;
+  }
+
+  /* ── LAYOUT ── */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(320px, 480px) 1fr;
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--w);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 6px 32px rgba(45,58,140,.10);
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, var(--blue) 0%, var(--red) 100%);
+    padding: 22px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .logo-wrap {
+    width: 46px; height: 46px;
+    background: #fff;
+    border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-wrap img { width: 32px; height: 32px; object-fit: contain; }
+  .header h1 { font-size: 13px; font-weight: 700; color: #fff; letter-spacing: .04em; text-transform: uppercase; }
+  .header p  { font-size: 10px; color: rgba(255,255,255,.55); margin-top: 3px; text-transform: uppercase; letter-spacing: .03em; }
+
+  /* ── BODY ── */
+  .body { padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 16px; }
+
+  .field-label {
+    font-size: 10px; font-weight: 700; color: var(--blue);
+    letter-spacing: .08em; text-transform: uppercase; margin-bottom: 7px; display: block;
+  }
+  .input-wrap { position: relative; }
+  .suffix {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    font-size: 12px; font-weight: 600; color: var(--gt); pointer-events: none;
+  }
+  input[type=number] {
+    width: 100%; height: 50px;
+    border: 1.5px solid var(--gm); border-radius: var(--r);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 17px; font-weight: 600; color: #1A1A2E;
+    background: var(--gl); padding: 0 52px 0 14px; outline: none;
+    transition: border-color .2s, background .2s, color .2s;
+    -moz-appearance: textfield;
+  }
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; }
+  input[type=number]#importe:focus { border-color: var(--blue); background: #fff; }
+
+
+  /* barra semáforo */
+  .sem-barra { margin-top: 8px; }
+  .sem-track {
+    display: flex; border-radius: 6px; overflow: hidden;
+    height: 8px; width: 100%;
+  }
+  .sem-track .s1 { flex: 3;  background: #C0201A; }
+  .sem-track .s2 { flex: 2;  background: #D4960A; }
+  .sem-track .s3 { flex: 2;  background: #E07010; }
+  .sem-track .s4 { flex: 5;  background: #1E7D32; }
+  .sem-labels {
+    display: flex; justify-content: space-between;
+    margin-top: 4px; font-size: 9px; font-weight: 700;
+    color: var(--gt);
+  }
+  .sem-labels span { text-align: center; }
+  .sem-indicator {
+    position: relative; height: 6px; margin-top: 2px;
+  }
+  .sem-dot {
+    position: absolute; width: 10px; height: 10px;
+    background: #1A1A2E; border: 2px solid #fff;
+    border-radius: 50%; top: -2px;
+    transform: translateX(-50%);
+    transition: left .3s ease;
+    box-shadow: 0 1px 4px rgba(0,0,0,.3);
+    display: none;
+  }
+
+  /* semáforo en el input de porcentaje */
+  .pct-row { display: flex; align-items: center; gap: 8px; }
+  .pct-btn {
+    width: 44px; height: 50px; flex-shrink: 0;
+    border: 1.5px solid var(--gm); border-radius: var(--r);
+    background: var(--gl); font-size: 22px; font-weight: 600;
+    color: var(--blue); cursor: pointer; display: flex;
+    align-items: center; justify-content: center;
+    transition: background .15s;
+    user-select: none;
+  }
+  .pct-btn:hover { background: #e8ecf8; }
+  .pct-btn:active { transform: scale(.95); }
+  .pct-wrap { flex: 1; position: relative; }
+  #porcentaje {
+    width: 100%; height: 50px;
+    border: 1.5px solid var(--gm); border-radius: var(--r);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 17px; font-weight: 600; color: #1A1A2E;
+    background: var(--gl); padding: 0 40px 0 14px; outline: none;
+    transition: border-color .2s, background .2s, color .2s;
+    -moz-appearance: textfield; text-align: center;
+  }
+  #porcentaje::-webkit-outer-spin-button,
+  #porcentaje::-webkit-inner-spin-button { -webkit-appearance: none; }
+  #porcentaje.sem-rojo     { background: #FDECEA; border-color: #C0201A; color: #C0201A; }
+  #porcentaje.sem-amarillo { background: #FFF8E1; border-color: #D4960A; color: #7a5800; }
+  #porcentaje.sem-naranja  { background: #FFF3E0; border-color: #E07010; color: #7a3b00; }
+  #porcentaje.sem-verde    { background: #E8F5E9; border-color: #1E7D32; color: #1E7D32; }
+
+  .divider { border: none; border-top: 1.5px solid var(--gm); }
+
+  .res-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .res-card {
+    background: var(--gl); border-radius: var(--r);
+    padding: 14px 16px; border: 1.5px solid var(--gm);
+  }
+  .res-card .rl { font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--gt); margin-bottom: 5px; }
+  .res-card .rv { font-size: 20px; font-weight: 700; color: var(--blue); }
+  .res-card .rc { font-size: 11px; font-weight: 700; color: var(--red); margin-right: 2px; }
+
+  .pv-card {
+    background: linear-gradient(135deg, var(--blue), var(--red));
+    border-radius: var(--r); padding: 16px 18px;
+    transition: transform .2s, box-shadow .2s;
+  }
+  .pv-card .rl { font-size: 10px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: rgba(255,255,255,.6); margin-bottom: 5px; }
+  .pv-card .rv { font-size: 26px; font-weight: 700; color: #fff; }
+  .pv-card .rc { font-size: 13px; font-weight: 700; color: rgba(255,255,255,.7); margin-right: 3px; }
+
+  /* animación cuando se acerca a incentivo */
+  @keyframes pulse-glow {
+    0%   { box-shadow: 0 0 0 0 rgba(255,215,0,.7); transform: scale(1); }
+    50%  { box-shadow: 0 0 20px 8px rgba(255,215,0,.4); transform: scale(1.02); }
+    100% { box-shadow: 0 0 0 0 rgba(255,215,0,.0); transform: scale(1); }
+  }
+  .pv-card.pulse { animation: pulse-glow 1s ease-in-out 3; }
+
+  .pv-incentivo {
+    display: none; margin-top: 8px;
+    background: rgba(255,255,255,.18); border-radius: 8px;
+    padding: 8px 12px; font-size: 12px; font-weight: 700;
+    color: #fff; text-align: center; letter-spacing: .02em;
+  }
+  .pv-incentivo.show { display: block; }
+
+  .footer {
+    background: #eef0f8; border-top: 1.5px solid #d5d9ef;
+    padding: 11px 24px; font-size: 10px; color: #2D3A8C; font-weight: 600;
+  }
+
+  /* ── COLUMNA DERECHA ── */
+  .right-col { display: flex; flex-direction: column; gap: 16px; }
+
+  .sec-title {
+    font-size: 11px; font-weight: 700; color: var(--blue);
+    letter-spacing: .07em; text-transform: uppercase;
+    padding: 16px 20px 0;
+  }
+
+  /* tabla markup */
+  .mk-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .mk-table thead tr { background: var(--blue); }
+  .mk-table thead th {
+    font-size: 10px; font-weight: 700; color: #fff;
+    padding: 10px 16px; text-align: left; letter-spacing: .05em; text-transform: uppercase;
+  }
+  .mk-table thead th:last-child { text-align: right; }
+  .mk-table tbody tr { border-bottom: 1px solid var(--gm); }
+  .mk-table tbody tr:nth-child(even) { background: var(--gl); }
+  .mk-table tbody td { font-size: 13px; color: #1A1A2E; padding: 10px 16px; }
+  .mk-badge {
+    display: inline-block; padding: 3px 11px; border-radius: 20px;
+    font-size: 12px; font-weight: 700; float: right;
+  }
+  .mk-rojo     { background: #FDECEA; color: #C0201A; border: 1px solid #C0201A; }
+  .mk-amarillo { background: #FFF8E1; color: #7a5800; border: 1px solid #D4960A; }
+  .mk-naranja  { background: #FFF3E0; color: #7a3b00; border: 1px solid #E07010; }
+  .mk-verde    { background: #E8F5E9; color: #1E7D32; border: 1px solid #1E7D32; }
+
+  /* incentivos grid */
+  .inc-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 8px; padding: 12px 16px 16px;
+  }
+  .inc-cell {
+    background: var(--gl); border: 1.5px solid var(--gm);
+    border-radius: var(--r); padding: 12px 8px; text-align: center;
+    transition: transform .25s, border-color .25s, background .25s, box-shadow .25s;
+  }
+  .inc-cell .iv { font-size: 13px; font-weight: 700; color: var(--blue); }
+  .inc-cell .is { font-size: 9px; color: var(--gt); margin: 3px 0; text-transform: uppercase; letter-spacing: .04em; }
+  .inc-cell .ib { font-size: 13px; font-weight: 700; color: var(--red); }
+
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    30%      { transform: translateY(-6px); }
+    60%      { transform: translateY(-3px); }
+  }
+  .inc-cell.active {
+    border-color: #FFD700;
+    background: #FFFDE7;
+    box-shadow: 0 0 12px rgba(255,215,0,.5);
+    animation: bounce .6s ease 2;
+  }
+  .inc-cell.active .iv { color: #7a5800; }
+  .inc-cell.active .ib { color: #E07010; }
+  .inc-cell.next {
+    border-color: #aaa; border-style: dashed;
+    background: #fff;
+  }
+  .inc-cell.next .iv { color: #888; }
+  .inc-cell .inc-hint {
+    display: none; font-size: 9px; font-weight: 700;
+    color: #E07010; margin-top: 4px;
+  }
+  .inc-cell.next .inc-hint { display: block; }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ═══ COLUMNA IZQUIERDA: CALCULADORA ═══ -->
+  <div class="card">
+    <div class="header">
+      <div class="logo-wrap">
+        <img src="data:image/png;base64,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" alt="JT Logo">
+      </div>
+      <div>
+        <h1>Calculadora de precio de ventas</h1>
+        <p>JT · USD</p>
+      </div>
+    </div>
+
+    <div class="body">
+      <div>
+        <label class="field-label" for="importe">Importe neto</label>
+        <div class="input-wrap">
+          <input type="number" id="importe" placeholder="0.00" min="0" step="0.01" oninput="calcular()">
+          <span class="suffix">USD</span>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" for="porcentaje">Porcentaje</label>
+        <div class="pct-row">
+          <button class="pct-btn" onclick="ajustar(-0.5)" aria-label="Bajar 0.5%">−</button>
+          <div class="pct-wrap">
+            <input type="number" id="porcentaje" value="13.6" min="0" max="99" step="0.5" oninput="calcular()">
+            <span class="suffix">%</span>
+          </div>
+          <button class="pct-btn" onclick="ajustar(0.5)" aria-label="Subir 0.5%">+</button>
+        </div>
+      </div>
+      <div class="sem-barra">
+        <div style="position:relative;">
+          <div class="sem-track">
+            <div class="s1"></div>
+            <div class="s2"></div>
+            <div class="s3"></div>
+            <div class="s4"></div>
+          </div>
+          <div class="sem-indicator"><div class="sem-dot" id="semDot"></div></div>
+        </div>
+        <div class="sem-labels">
+          <span style="color:#C0201A;">0–11%<br>Bajo</span>
+          <span style="color:#D4960A;">11–12.5%<br>Medio</span>
+          <span style="color:#E07010;">12.5–15%<br>Bueno</span>
+          <span style="color:#1E7D32;">15%+<br>Óptimo</span>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="res-grid">
+        <div class="res-card">
+          <div class="rl">Neto con 0.8</div>
+          <div class="rv"><span class="rc">USD</span><span id="neto08">—</span></div>
+        </div>
+        <div class="res-card">
+          <div class="rl">Utilidad bruta</div>
+          <div class="rv"><span class="rc">USD</span><span id="utilidad">—</span></div>
+        </div>
+      </div>
+
+      <div class="pv-card" id="pvCard">
+        <div class="rl">Precio de venta</div>
+        <div class="rv"><span class="rc">USD</span><span id="pventa">—</span></div>
+        <div class="pv-incentivo" id="pvIncentivo"></div>
+      </div>
+    </div>
+
+    <div class="footer">Neto 0.8 = Neto ÷ 0.992 &nbsp;·&nbsp; PV = Neto 0.8 ÷ (1 − %)</div>
+  </div>
+
+  <!-- ═══ COLUMNA DERECHA ═══ -->
+  <div class="right-col">
+
+    <!-- Tabla markup -->
+    <div class="card">
+      <p class="sec-title">Markup sugerido por tipo de producto</p>
+      <table class="mk-table">
+        <thead><tr><th>Tipo de producto</th><th>Markup %</th></tr></thead>
+        <tbody>
+          <tr><td>Ticket aéreo solo</td>                          <td><span class="mk-badge mk-rojo">8%</span></td></tr>
+          <tr><td>Grupos grandes (+6 pasajeros)</td>              <td><span class="mk-badge mk-rojo">10%</span></td></tr>
+          <tr><td>Ticket + Hotel (en promoción)</td>              <td><span class="mk-badge mk-amarillo">12%</span></td></tr>
+          <tr><td>Paquete completo con servicios (sin promo)</td> <td><span class="mk-badge mk-naranja">15%</span></td></tr>
+          <tr><td>Paquetes con tour — Europa o Asia</td>          <td><span class="mk-badge mk-naranja">&gt; 15%</span></td></tr>
+          <tr><td>Servicios solos (sin aéreo)</td>                <td><span class="mk-badge mk-verde">18%</span></td></tr>
+          <tr><td>Asistencias al viajero</td>                     <td><span class="mk-badge mk-verde">30%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Incentivos -->
+    <div class="card">
+      <p class="sec-title">🎯 Incentivo por precio de venta</p>
+      <div class="inc-grid" id="incGrid">
+        <div class="inc-cell" data-min="500"   data-max="999"   data-bonus="5">
+          <div class="iv">USD 500</div><div class="is">precio de venta</div>
+          <div class="ib">+ USD 5</div><div class="inc-hint">¡Casi!</div>
+        </div>
+        <div class="inc-cell" data-min="1000"  data-max="1499"  data-bonus="10">
+          <div class="iv">USD 1.000</div><div class="is">precio de venta</div>
+          <div class="ib">+ USD 10</div><div class="inc-hint">¡Casi!</div>
+        </div>
+        <div class="inc-cell" data-min="1500"  data-max="1999"  data-bonus="15">
+          <div class="iv">USD 1.500</div><div class="is">precio de venta</div>
+          <div class="ib">+ USD 15</div><div class="inc-hint">¡Casi!</div>
+        </div>
+        <div class="inc-cell" data-min="2000"  data-max="2499"  data-bonus="20">
+          <div class="iv">USD 2.000</div><div class="is">precio de venta</div>
+          <div class="ib">+ USD 20</div><div class="inc-hint">¡Casi!</div>
+        </div>
+        <div class="inc-cell" data-min="2500"  data-max="2999"  data-bonus="25">
+          <div class="iv">USD 2.500</div><div class="is">precio de venta</div>
+          <div class="ib">+ USD 25</div><div class="inc-hint">¡Casi!</div>
+        </div>
+        <div class="inc-cell" data-min="3000"  data-max="4999"  data-bonus="30">
+          <div class="iv">USD 3.000</div><div class="is">precio de venta</div>
+          <div class="ib">+ USD 30</div><div class="inc-hint">¡Casi!</div>
+        </div>
+        <div class="inc-cell" data-min="5000"  data-max="9999"  data-bonus="50">
+          <div class="iv">USD 5.000</div><div class="is">precio de venta</div>
+          <div class="ib">+ USD 50</div><div class="inc-hint">¡Casi!</div>
+        </div>
+        <div class="inc-cell" data-min="10000" data-max="999999" data-bonus="100">
+          <div class="iv">USD 10.000</div><div class="is">precio de venta</div>
+          <div class="ib">+ USD 100</div><div class="inc-hint">¡Casi!</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const INCENTIVOS = [500,1000,1500,2000,2500,3000,5000,10000];
+const BONUSES    = [5,10,15,20,25,30,50,100];
+
+function fmt(n) {
+  return n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+function semaforo(pct) {
+  if (pct < 11)                  return 'sem-rojo';
+  if (pct >= 11 && pct <= 12.5) return 'sem-amarillo';
+  if (pct > 12.5 && pct < 15)   return 'sem-naranja';
+  return 'sem-verde';
+}
+
+function ajustar(delta) {
+  const el = document.getElementById('porcentaje');
+  let v = parseFloat(el.value) || 0;
+  v = Math.round((v + delta) * 10) / 10;
+  if (v < 0) v = 0;
+  if (v >= 100) v = 99.5;
+  el.value = v;
+  calcular();
+}
+
+let lastPulse = -1;
+
+function calcular() {
+  const imp = parseFloat(document.getElementById('importe').value);
+  const pct = parseFloat(document.getElementById('porcentaje').value);
+  const pctEl = document.getElementById('porcentaje');
+
+  if (isNaN(imp) || isNaN(pct) || pct >= 100) {
+    ['neto08','pventa','utilidad'].forEach(id => document.getElementById(id).textContent = '—');
+    pctEl.className = '';
+    moverDot(NaN);
+    resetIncentivos();
+    return;
+  }
+
+  pctEl.className = semaforo(pct);
+  moverDot(pct);
+
+  const neto08   = imp / 0.992;
+  const pventa   = neto08 / (1 - pct / 100);
+  const utilidad = pventa - neto08;
+
+  document.getElementById('neto08').textContent   = fmt(neto08);
+  document.getElementById('pventa').textContent   = fmt(pventa);
+  document.getElementById('utilidad').textContent = fmt(utilidad);
+
+  actualizarIncentivos(pventa);
+}
+
+
+function moverDot(pct) {
+  const dot = document.getElementById('semDot');
+  if (isNaN(pct) || pct <= 0) { dot.style.display = 'none'; return; }
+  dot.style.display = 'block';
+  const max = 30; // mostramos hasta 30% en la barra visualmente
+  const clamped = Math.min(pct, max);
+  const pct_pos = (clamped / max) * 100;
+  dot.style.left = pct_pos + '%';
+}
+
+function resetIncentivos() {
+  document.querySelectorAll('.inc-cell').forEach(c => c.classList.remove('active','next'));
+  document.getElementById('pvIncentivo').className = 'pv-incentivo';
+  document.getElementById('pvIncentivo').textContent = '';
+  lastPulse = -1;
+}
+
+function actualizarIncentivos(pv) {
+  const cells = document.querySelectorAll('.inc-cell');
+  let activeIdx = -1;
+  let nextIdx   = -1;
+
+  cells.forEach((c, i) => {
+    c.classList.remove('active','next');
+    const mn = parseFloat(c.dataset.min);
+    const mx = parseFloat(c.dataset.max);
+    if (pv >= mn && pv <= mx) activeIdx = i;
+  });
+
+  // Si no cayó en ningún tramo todavía (pv < 500)
+  if (activeIdx === -1 && pv < 500) {
+    nextIdx = 0;
+  } else if (activeIdx >= 0 && activeIdx < cells.length - 1) {
+    nextIdx = activeIdx + 1;
+  }
+
+  if (activeIdx >= 0) {
+    cells[activeIdx].classList.add('active');
+    const bonus = BONUSES[activeIdx];
+    const inc = document.getElementById('pvIncentivo');
+    inc.textContent = 'usá el incentivo por precio de venta para mejorar tu margen 😜';
+    inc.className = 'pv-incentivo show';
+
+    if (lastPulse !== activeIdx) {
+      lastPulse = activeIdx;
+      const pvCard = document.getElementById('pvCard');
+      pvCard.classList.remove('pulse');
+      void pvCard.offsetWidth;
+      pvCard.classList.add('pulse');
+      pvCard.addEventListener('animationend', () => pvCard.classList.remove('pulse'), {once: true});
+    }
+  } else {
+    document.getElementById('pvIncentivo').className = 'pv-incentivo';
+    document.getElementById('pvIncentivo').textContent = '';
+    lastPulse = -1;
+  }
+
+  // Mostrar "siguiente" tramo con hint de cuánto falta
+  if (nextIdx >= 0 && nextIdx < cells.length) {
+    cells[nextIdx].classList.add('next');
+    const mn = parseFloat(cells[nextIdx].dataset.min);
+    const falta = mn - parseFloat(document.getElementById('pventa').textContent.replace(/,/g,''));
+    if (!isNaN(falta) && falta > 0) {
+      cells[nextIdx].querySelector('.inc-hint').textContent = 'Falta USD ' + fmt(falta);
+    }
+  }
+}
+
+// Init con porcentaje default
+window.addEventListener('load', () => {
+  const pctEl = document.getElementById('porcentaje');
+  pctEl.className = semaforo(parseFloat(pctEl.value));
+});
+</script>
+</body>
+</html>
