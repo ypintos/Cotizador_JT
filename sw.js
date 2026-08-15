@@ -1,10 +1,10 @@
-const CACHE = 'cotizador-jt-v1';
+const CACHE = 'cotizador-jt-v2';
 const ASSETS = [
   '/Cotizador_JT/',
-  '/Cotizador_JT/index.html',
+  '/Cotizador_JT/índice.html',
   '/Cotizador_JT/manifest.json',
-  '/Cotizador_JT/icons/icon-192.png',
-  '/Cotizador_JT/icons/icon-512.png'
+  '/Cotizador_JT/icono-192.png',
+  '/Cotizador_JT/icono-512.png'
 ];
 
 self.addEventListener('install', e => {
